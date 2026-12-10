@@ -1,0 +1,42 @@
+#include <windows.h>
+
+/* 1. Embed Service UAC & Long-Path Manifest */
+1 24 "tssvc.manifest"
+
+/* 2. Optional Application Icon */
+1 ICON DISCARDABLE "TrueShield.ico"
+
+/* 3. Service Version & File Properties */
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     4,0,0,0
+PRODUCTVERSION  4,0,0,0
+FILEFLAGSMASK   0x3fL
+#ifdef _DEBUG
+ FILEFLAGS      0x1L
+#else
+ FILEFLAGS      0x0L
+#endif
+FILEOS          0x40004L
+FILETYPE        0x1L
+FILESUBTYPE     0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "Vyixor"
+            VALUE "FileDescription",  "TrueShield Background Security Service"
+            VALUE "FileVersion",      "4.0.0.0"
+            VALUE "InternalName",     "tssvc"
+            VALUE "LegalCopyright",   "© 2026 Vyixor. All rights reserved."
+            VALUE "OriginalFilename", "tssvc.exe"
+            VALUE "ProductName",      "TrueShield Guardian"
+            VALUE "ProductVersion",   "4.0.0.0"
+            VALUE "Comments",         "Core background protection and scanning engine"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

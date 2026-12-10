@@ -1,139 +1,76 @@
 # TrueShield Guardian
 
-### Security Should Be Accessible. Not Locked Behind a Paywall.
+A Windows security and maintenance suite built with Qt 6 / C++17 on top of ClamAV.
 
-TrueShield Guardian is an independently developed Windows security and system maintenance suite built by **Vyixor**. It brings malware detection, real-time protection, system optimization, file recovery, and essential maintenance utilities together in one application.
+## Features
+- Quick and on-demand scanning, with quarantine
+- Background protection service: file, temp folder, registry and USB drive monitoring
+- Startup manager, junk cleaner, system repair, CHKDSK and drive diagnostics
+- File recovery (NTFS undelete and PhotoRec)
+- Driver backup and install
+- English and French UI
 
-Powered by the ClamAV antivirus engine, TrueShield aims to make essential PC security and maintenance tools accessible without expensive subscriptions or restrictive licensing.
+## Requirements
+- Windows 10 or 11, 64-bit
+- Visual Studio 2022 (Desktop development with C++)
+- Qt 6 for MSVC 2022 64-bit, including Qt Linguist tools
+- CMake 3.16+ (and Ninja, included with Visual Studio)
 
-**Free to download. Free to use. Yours to keep.**
+## Build
+Open **x64 Native Tools Command Prompt for VS 2022** in the repo folder. Change the Qt path to match yours.
 
-[![Visit Website](https://img.shields.io/badge/Website-TrueShield-blue)](https://screenbot.cu.ma/trueshield/)
-[![Download](https://img.shields.io/badge/Download-Free-brightgreen)](https://vyixor.gumroad.com/l/trueshield)
+```bat
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=C:\Qt\6.x.x\msvc2022_64
+cmake --build build
+```
 
----
+Optional startup launcher (waits for the desktop shell before starting the UI):
 
-## 🛡️ Features
+```bat
+cd launcher
+cl /EHsc /O2 /DUNICODE launcher.cpp /link user32.lib shlwapi.lib /SUBSYSTEM:WINDOWS
+```
 
-### Security & Protection
+## Assemble the app folder
+Third-party tools are not included in this repo.
 
-- **ClamAV Integration:** Malware detection powered by the established ClamAV antivirus engine.
-- **Real-Time Protection:** Active protection capabilities designed to monitor your system for potential threats.
-- **Automatic Engine Updates:** TrueShield automatically keeps its antivirus engine up to date, reducing the need for manual engine maintenance.
+```
+TrueShield\
+  trueshield.exe          from build\
+  tssvc.exe               from build\TrueShield_Service\
+  launcher.exe            optional
+  trueshield_fr.qm        from build\
+  icons\TrueShield.ico
+  TrueShield.ico
+  cav\                    ClamAV for Windows (clamscan.exe, freshclam.exe, DLLs, database)
+  tools\testdisk\         TestDisk/PhotoRec (photorec_win.exe and its files)
+```
 
-### System Maintenance & Optimization
+Add the Qt runtime:
 
-- **Junk Cleaner:** Remove unnecessary files and reclaim storage space.
-- **Boot Optimizer:** Manage startup applications and control Windows startup behavior.
-- **System Repair & Restoration:** Utilities designed to help diagnose and resolve common Windows problems.
-- **Hardware Diagnostics:** Access drive health information and identify potential storage issues.
-- **Driver Management:** Back up and restore device drivers.
+```bat
+windeployqt C:\TrueShield\trueshield.exe
+windeployqt C:\TrueShield\tssvc.exe
+```
 
-### Recovery
+Get ClamAV from https://www.clamav.net, create `freshclam.conf` from the bundled sample (delete the `Example` line), then run `freshclam.exe` once to download the database.
 
-- **File Recovery:** Attempt to recover accidentally deleted files from supported storage devices, including external drives and USB flash drives.
+## Install the background service
+`tssvc.exe` is a console-style program, so it is run as a service with [NSSM](https://nssm.cc). From an Administrator prompt:
 
----
+```bat
+nssm install TrueShieldService C:\TrueShield\tssvc.exe
+nssm set TrueShieldService Start SERVICE_AUTO_START
+nssm start TrueShieldService
+```
 
-## 🔍 Built Around Transparency
+The service runs as SYSTEM. Install to a folder that only administrators can write to (check the permissions, or use `C:\Program Files\TrueShield`).
 
-Security software requires trust. We believe users should understand the technology behind the applications they install.
+## Use
+- Run `trueshield.exe` (it asks for Administrator rights).
+- `trueshield.exe --start-minimized` starts in the tray.
+- `trueshield.exe "C:\path\to\scan"` scans a file or folder.
+- Language is stored in `lang.json` next to the executable (`en` or `fr`).
 
-TrueShield uses ClamAV for its antivirus detection capabilities. We acknowledge the underlying technology rather than presenting an existing antivirus engine as our own invention.
-
-Our development philosophy is built around:
-
-- **Transparency:** Be clear about the technology powering the application.
-- **Accessibility:** Essential security and maintenance tools should not require expensive subscriptions.
-- **Reliability:** Prioritize useful functionality, stability, and responsible system operations.
-- **Continuous Improvement:** Maintain the project, improve existing features, and address reported issues.
-- **User Control:** No subscription dependency, machine-bound activation keys, or usage expiration.
-
-No antivirus software can guarantee detection of every threat. TrueShield is intended to be an additional security tool, not a replacement for safe computing practices, backups, or other necessary security measures.
-
----
-
-## 💚 Free Software, Optional Support
-
-TrueShield is free to download and use indefinitely.
-
-There are:
-- No subscription fees.
-- No activation keys.
-- No machine-bound licenses.
-- No expiration dates.
-- No mandatory payments.
-
-TrueShield is independently developed and maintained by Vyixor.
-
-Users who appreciate the project can voluntarily contribute through Gumroad to support continued development, maintenance, and improvements.
-
-**Contributions are optional. Paying does not unlock additional functionality.**
-
----
-
-## 📥 Download
-
-Get the latest publicly available release through our official product page:
-
-**[Download TrueShield Guardian](https://vyixor.gumroad.com/l/trueshield)**
-
-You can also visit the official website:
-
-**[screenbot.cu.ma/trueshield](https://screenbot.cu.ma/trueshield/)**
-
----
-
-## ⚠️ Important Information
-
-- Malware detection depends on the capabilities and available detection data of the ClamAV engine.
-- No antivirus can guarantee complete protection against all malicious software.
-- File recovery is not guaranteed, particularly when deleted data has been overwritten.
-- System repair, cleanup, and driver operations can affect your Windows installation. Maintain backups before performing significant system changes.
-- Some operations may require administrator privileges.
-
----
-
-## 🧑‍💻 Development & Source Code
-
-TrueShield is developed and maintained by **Vyixor**.
-
-This repository is being prepared to host the complete public source code, development documentation, and relevant third-party licensing information.
-
-Our intention is to make the project openly inspectable and encourage responsible community participation.
-
-Development updates, code contributions, and technical documentation will be published here as the public source release is completed.
-
----
-
-## 🐛 Issues & Feedback
-
-Found a bug? Have a suggestion? Want to report an issue?
-
-We welcome constructive feedback and reports that help improve TrueShield.
-
-Please use the repository's [Issues](https://github.com/vyixor/trueshield/issues) section to report problems or suggest improvements.
-
-When reporting security vulnerabilities, avoid publicly disclosing exploitable details before the issue can be addressed.
-
----
-
-## 👨‍💻 Developer
-
-**TrueShield Guardian is an independent software project developed by Vyixor.**
-
-Website: https://screenbot.cu.ma/trueshield/
-
-GitHub: https://github.com/vyixor/trueshield
-
-Gumroad: https://vyixor.gumroad.com/l/trueshield
-
----
-
-### Security Should Be Accessible to Everyone.
-
-**Built independently. Made accessible to everyone.**
-
-Download it. Use it. Share your experience.
-
-*Thank you for supporting independent software development.*
+## Disclaimer
+Provided as is. Recovery, repair and driver tools change your system: back up important data first.
